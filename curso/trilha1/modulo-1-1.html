@@ -1,14 +1,35 @@
-<!DOCTYPE html>
-
-<html class="dark" lang="pt-BR">
-<head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>1.1 O que é um "system prompt" | O Manual Oculto da IA</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-    tailwind.config = {
+<!DOCTYPE html> <html class="dark" lang="pt-BR"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="utf-8"> <meta content="width=device-width,initial-scale=1" name="viewport"> <title>1.1 O que é um "system prompt" | O Manual Oculto da IA</title> <script src="https://cdn.tailwindcss.com"></script> <script> tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
@@ -18,730 +39,7 @@
           }
         }
       }
-    }
-  </script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
-<style>
-    body { font-family: 'Inter', sans-serif; }
-    .topic-explanation { display: none; }
-    .topic-explanation.active { display: block; }
-    .code-box { font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace; }
-
-    /* Dark mode - bordas e linhas divisorias mais suaves */
-    .dark .border-dark-600 { border-color: #374151; }
-    .dark .divide-dark-600 > :not([hidden]) ~ :not([hidden]) { border-color: #374151; }
-
-    /* SVG adaptado ao tema claro (so atinge os diagramas) */
-    html:not(.dark) svg[role="img"] { filter: saturate(0.82) brightness(0.96); }
-
-    /* Pulso para os blocos do SVG */
-    @keyframes wf-pulse { 0%,100% { opacity:.55 } 50% { opacity:1 } }
-    @media (prefers-reduced-motion: no-preference) {
-      .wf-a { animation: wf-pulse 2.6s ease-in-out infinite; }
-      .wf-a:nth-child(2){animation-delay:.25s}
-      .wf-a:nth-child(3){animation-delay:.5s}
-      .wf-a:nth-child(4){animation-delay:.75s}
-    }
-
-    /* ===== LIGHT MODE OVERRIDES — Parte 1: Base ===== */
-    html:not(.dark) body { background-color: #f8fafc; }
-    html:not(.dark) .bg-dark-900 { background-color: #ffffff; }
-    html:not(.dark) .bg-dark-800 { background-color: #f9fafb; }
-    html:not(.dark) .bg-dark-700 { background-color: #f3f4f6; }
-    html:not(.dark) .bg-dark-600 { background-color: #e5e7eb; }
-    html:not(.dark) .text-neutral-100 { color: #111827; }
-    html:not(.dark) .text-neutral-200 { color: #1f2937; }
-    html:not(.dark) .text-neutral-300 { color: #4b5563; }
-    html:not(.dark) .text-neutral-400 { color: #6b7280; }
-    html:not(.dark) .text-neutral-500 { color: #9ca3af; }
-    html:not(.dark) .border-dark-600 { border-color: #d1d5db; }
-    html:not(.dark) .border-dark-700 { border-color: #e5e7eb; }
-
-    /* ===== Parte 2: Cores de acento (trilha Emerald — T1) ===== */
-    html:not(.dark) .text-emerald-400 { color: #059669; }
-    html:not(.dark) .text-emerald-300 { color: #047857; }
-    html:not(.dark) .text-emerald-200 { color: #065f46; }
-    html:not(.dark) .bg-emerald-500\/20 { background-color: rgba(5, 150, 105, 0.12); }
-    html:not(.dark) .bg-emerald-500\/10 { background-color: rgba(5, 150, 105, 0.08); }
-    html:not(.dark) .bg-emerald-900\/30 { background-color: rgba(5, 150, 105, 0.08); }
-    html:not(.dark) .bg-emerald-900\/20 { background-color: rgba(5, 150, 105, 0.06); }
-    html:not(.dark) .border-emerald-500\/30 { border-color: rgba(5, 150, 105, 0.25); }
-    html:not(.dark) .border-emerald-500\/20 { border-color: rgba(5, 150, 105, 0.18); }
-    html:not(.dark) .hover\:bg-emerald-500\/30:hover { background-color: rgba(5, 150, 105, 0.18); }
-    html:not(.dark) .hover\:border-emerald-500\/30:hover { border-color: rgba(5, 150, 105, 0.25); }
-
-    /* sky (ciano secundario) */
-    html:not(.dark) .bg-sky-500\/10 { background-color: rgba(14, 165, 233, 0.08); }
-    html:not(.dark) .bg-sky-900\/30 { background-color: rgba(14, 165, 233, 0.08); }
-    html:not(.dark) .border-sky-500\/30 { border-color: rgba(14, 165, 233, 0.25); }
-    html:not(.dark) .text-sky-300 { color: #697B93; }
-
-    /* ===== Parte 3: Remove gradientes + cores especiais ===== */
-    html:not(.dark) [class*="bg-gradient-to"] { background-image: none !important; }
-    html:not(.dark) .text-primary { color: #6C67BD; }
-    html:not(.dark) .bg-primary\/10 { background-color: rgba(108, 103, 189, 0.12); }
-    html:not(.dark) .border-primary\/40 { border-color: rgba(108, 103, 189, 0.35); }
-    html:not(.dark) .text-sky-400 { color: #697B93; }
-    html:not(.dark) .text-yellow-400 { color: #6C67BD; }
-    html:not(.dark) .text-red-400 { color: #b91c1c; }
-    html:not(.dark) .bg-red-900\/20 { background-color: rgba(185, 28, 28, 0.06); }
-    html:not(.dark) .border-red-500\/30 { border-color: rgba(185, 28, 28, 0.22); }
-    html:not(.dark) .border-red-500\/20 { border-color: rgba(185, 28, 28, 0.18); }
-    html:not(.dark) .hover\:text-sky-300:hover { color: #697B93; }
-    html:not(.dark) .hover\:text-yellow-300:hover { color: #6C67BD; }
-    html:not(.dark) .hover\:text-blue-400:hover { color: #2563eb; }
-    html:not(.dark) .hover\:text-purple-400:hover { color: #7c3aed; }
-
-    /* ===== Parte 4: Navbar ===== */
-    html:not(.dark) .bg-dark-900\/95 { background-color: rgba(255, 255, 255, 0.95); }
-  </style>
-<link href="https://linnoff88-dev.github.io/arckhe-manual-oculto-ia/arckhe-/curso/trilha1/modulo-1-1.html" hreflang="pt-BR" rel="alternate"/><link href="https://linnoff88-dev.github.io/arckhe-manual-oculto-ia/arckhe-/en/curso/trilha1/modulo-1-1.html" hreflang="en" rel="alternate"/><link href="https://linnoff88-dev.github.io/arckhe-manual-oculto-ia/arckhe-/es/curso/trilha1/modulo-1-1.html" hreflang="es" rel="alternate"/>  <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-<body class="bg-dark-900 text-neutral-100 min-h-screen"><div class="ARCKHÉ-lang" style="position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;gap:2px;padding:4px;border-radius:10px;background:rgba(12,12,16,.82);border:1px solid rgba(226,162,59,.45);font:600 12px/1 Sora,Inter,system-ui,sans-serif;backdrop-filter:blur(8px)" translate="no"><a href="modulo-1-1.html" hreflang="pt-BR" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#0a0a14;background:#6C67BD">PT</a><a href="../../en/curso/trilha1/modulo-1-1.html" hreflang="en" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#e8e6e0">EN</a><a href="../../es/curso/trilha1/modulo-1-1.html" hreflang="es" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#e8e6e0">ES</a></div>
-<!-- NAVIGATION -->
-<nav class="sticky top-0 z-50 bg-dark-900/95 backdrop-blur-sm border-b border-dark-600">
-<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-<div class="flex justify-between items-center h-14">
-<!-- Logo + ARCKHÉ AI -->
-<div class="flex items-center space-x-3">
-<a class="flex items-center space-x-2 text-yellow-400 hover:text-yellow-300 transition-colors" href="../../index.html">
-<span class="text-xl">🧠</span>
-<span class="font-bold text-base hidden sm:inline">Manual Oculto da IA</span>
-</a>
-<span class="text-neutral-600 hidden sm:inline">|</span>
-<a class="text-sky-400 hover:text-sky-300 text-sm font-medium transition-colors" href="https://linnoff88-dev.github.io/arckhe-ai/" target="_blank">ARCKHÉ AI</a>
-</div>
-<!-- Trilhas + Theme Toggle -->
-<div class="flex items-center space-x-1 sm:space-x-2">
-<!-- Trilha 1 (ativa) -->
-<a class="px-3 py-1.5 rounded-lg text-sm font-semibold text-emerald-400 bg-emerald-500/10" href="index.html">
-<span class="sm:hidden">T1</span><span class="hidden sm:inline">Fundamentos</span>
-</a>
-<!-- Trilha 2 (inativa) -->
-<a class="px-3 py-1.5 rounded-lg text-sm font-semibold text-neutral-400 hover:text-blue-400 hover:bg-blue-500/10 transition-colors" href="../trilha2/index.html">
-<span class="sm:hidden">T2</span><span class="hidden sm:inline">Prática</span>
-</a>
-<!-- Trilha 3 (inativa) -->
-<a class="px-3 py-1.5 rounded-lg text-sm font-semibold text-neutral-400 hover:text-purple-400 hover:bg-purple-500/10 transition-colors" href="../trilha3/index.html">
-<span class="sm:hidden">T3</span><span class="hidden sm:inline">Avançado</span>
-</a>
-<!-- Theme Toggle -->
-<button class="p-2 rounded-lg bg-dark-700 hover:bg-dark-600 transition-colors ml-1" id="theme-toggle">
-<svg class="hidden w-4 h-4 text-neutral-300" fill="currentColor" id="theme-toggle-dark-icon" viewbox="0 0 20 20">
-<path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
-</svg>
-<svg class="hidden w-4 h-4 text-neutral-300" fill="currentColor" id="theme-toggle-light-icon" viewbox="0 0 20 20">
-<path clip-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd"></path>
-</svg>
-</button>
-</div>
-</div>
-</div>
-</nav>
-<!-- MAIN CONTENT -->
-<main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-<!-- Breadcrumb -->
-<div class="flex items-center space-x-2 text-sm text-neutral-500 mb-6">
-<a class="hover:text-emerald-400 transition-colors" href="../../index.html">Início</a>
-<span>/</span>
-<a class="hover:text-emerald-400 transition-colors" href="index.html">Trilha 1</a>
-<span>/</span>
-<span class="text-emerald-400">Módulo 1.1</span>
-</div>
-<!-- Header do Módulo -->
-<div class="bg-gradient-to-br from-emerald-900/30 via-dark-800 to-dark-800 rounded-2xl border border-emerald-500/30 p-6 sm:p-8 mb-8">
-<div class="flex items-start space-x-4">
-<div class="flex-shrink-0 w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-2xl">
-          🧭
-        </div>
-<div class="flex-1 min-w-0">
-<div class="flex items-center space-x-3 mb-2">
-<span class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-1 rounded-full uppercase tracking-wider">MÓDULO 1.1</span>
-<span class="text-xs text-neutral-500">Trilha 1 — Fundamentos</span>
-</div>
-<h1 class="text-2xl font-bold text-neutral-100 mb-2">🧭 O que é um "system prompt"</h1>
-<p class="text-neutral-300 leading-relaxed">
-            Antes de você digitar qualquer coisa, a IA já recebeu um conjunto de instruções secretas. Esse texto invisível
-            é o <strong class="text-emerald-400">system prompt</strong> — e ele decide quem a IA é, como ela fala e o que ela faz.
-            Sem nenhum jargêo, com analogias do dia a dia, este módulo te mostra a peça que quase ninguém vê.
-          </p>
-<!-- Stats -->
-<div class="flex flex-wrap gap-4 mt-4">
-<div class="flex items-center space-x-1.5 text-sm text-neutral-400">
-<span class="text-emerald-400">📋</span><span>6 tópicos</span>
-</div>
-<div class="flex items-center space-x-1.5 text-sm text-neutral-400">
-<span class="text-emerald-400">⏱</span><span>~30 min</span>
-</div>
-<div class="flex items-center space-x-1.5 text-sm text-neutral-400">
-<span class="text-emerald-400">🎯</span><span>Básico</span>
-</div>
-<div class="flex items-center space-x-1.5 text-sm text-neutral-400">
-<span class="text-emerald-400">📖</span><span>Teoria</span>
-</div>
-</div>
-</div>
-</div>
-</div>
-<!-- SVG FUTURISTA: As 3 vozes (system → user → assistant) -->
-<div class="rounded-2xl border border-emerald-500/30 bg-dark-900/40 p-4 mb-10 overflow-hidden">
-<svg aria-label="Diagrama das três vozes de uma conversa com IA: a voz system (instruçêo invisível) fica no topo e silenciosa, abaixo dela alternam a voz user e a voz assistant turno a turno; o system molda toda resposta da IA" class="w-full h-auto" role="img" viewbox="0 0 960 360">
-<defs>
-<lineargradient id="m11-grad-em" x1="0" x2="1" y1="0" y2="1">
-<stop offset="0" stop-color="#34d399"></stop><stop offset="1" stop-color="#10b981"></stop>
-</lineargradient>
-<lineargradient id="m11-grad-cy" x1="0" x2="1" y1="0" y2="1">
-<stop offset="0" stop-color="#697B93"></stop><stop offset="1" stop-color="#0ea5e9"></stop>
-</lineargradient>
-<filter height="180%" id="m11-glow" width="180%" x="-40%" y="-40%">
-<fegaussianblur result="b" stddeviation="1.8"></fegaussianblur>
-<femerge><femergenode in="b"></femergenode><femergenode in="SourceGraphic"></femergenode></femerge>
-</filter>
-<pattern height="28" id="m11-grid" patternunits="userSpaceOnUse" width="28">
-<circle cx="1.2" cy="1.2" fill="#34d399" opacity="0.10" r="1.2"></circle>
-</pattern>
-<marker id="m11-ah" markerheight="9" markerwidth="9" orient="auto" refx="6.5" refy="4.5">
-<path d="M0,0 L8,4.5 L0,9 L2.4,4.5 Z" fill="#34d399"></path>
-</marker>
-<marker id="m11-ahc" markerheight="9" markerwidth="9" orient="auto" refx="6.5" refy="4.5">
-<path d="M0,0 L8,4.5 L0,9 L2.4,4.5 Z" fill="#697B93"></path>
-</marker>
-</defs>
-<!-- Fundo grid -->
-<rect fill="url(#m11-grid)" height="360" rx="16" width="960" x="0" y="0"></rect>
-<!-- Rótulos de coluna -->
-<text fill="#9ca3af" font-family="Inter,sans-serif" font-size="12" opacity="0.7" text-anchor="middle" x="250" y="34">o que você VÊ na tela</text>
-<text fill="#9ca3af" font-family="Inter,sans-serif" font-size="12" opacity="0.7" text-anchor="middle" x="720" y="34">o que a IA REALMENTE recebe</text>
-<line opacity="0.35" stroke="#9ca3af" stroke-dasharray="6,6" stroke-width="1.2" x1="480" x2="480" y1="20" y2="344"></line>
-<!-- LADO ESQUERDO: a janela de chat que o usuario ve -->
-<rect fill="#0d1117" height="276" rx="14" stroke="#374151" stroke-width="1.5" width="380" x="60" y="54"></rect>
-<circle cx="80" cy="74" fill="#f87171" r="4"></circle><circle cx="94" cy="74" fill="#AA85B1" r="4"></circle><circle cx="108" cy="74" fill="#34d399" r="4"></circle>
-<text fill="#6b7280" font-family="Inter,sans-serif" font-size="10" text-anchor="middle" x="250" y="78">chat (ilustrativo)</text>
-<!-- balao user -->
-<rect fill="#0e1b26" height="40" rx="10" stroke="#697B93" stroke-width="1.5" width="236" x="180" y="100"></rect>
-<text fill="#bfe6ff" font-family="Inter,sans-serif" font-size="11" font-weight="600" text-anchor="middle" x="298" y="118">VOCÊ (user)</text>
-<text fill="#9ad6ff" font-family="Inter,sans-serif" font-size="10" text-anchor="middle" x="298" y="132">"Me explica o que é juros."</text>
-<!-- balao assistant -->
-<rect fill="#0e2018" height="44" rx="10" stroke="url(#m11-grad-em)" stroke-width="1.5" width="236" x="84" y="152"></rect>
-<text fill="#34d399" font-family="Inter,sans-serif" font-size="11" font-weight="600" text-anchor="middle" x="202" y="170">IA (assistant)</text>
-<text fill="#bdf0dd" font-family="Inter,sans-serif" font-size="10" text-anchor="middle" x="202" y="185">"Claro! Imagina um aluguel do dinheiro…"</text>
-<!-- balao user 2 -->
-<rect fill="#0e1b26" height="40" rx="10" stroke="#697B93" stroke-width="1.5" width="236" x="180" y="208"></rect>
-<text fill="#bfe6ff" font-family="Inter,sans-serif" font-size="11" font-weight="600" text-anchor="middle" x="298" y="226">VOCÊ (user)</text>
-<text fill="#9ad6ff" font-family="Inter,sans-serif" font-size="10" text-anchor="middle" x="298" y="240">"E juros compostos?"</text>
-<!-- balao assistant 2 -->
-<rect fill="#0e2018" height="44" rx="10" stroke="url(#m11-grad-em)" stroke-width="1.5" width="236" x="84" y="260"></rect>
-<text fill="#34d399" font-family="Inter,sans-serif" font-size="11" font-weight="600" text-anchor="middle" x="202" y="278">IA (assistant)</text>
-<text fill="#bdf0dd" font-family="Inter,sans-serif" font-size="10" text-anchor="middle" x="202" y="293">"É juro sobre juro. Vou dar um exemplo…"</text>
-<!-- LADO DIREITO: a instrucao invisivel + as 3 vozes empilhadas -->
-<!-- system (em destaque, glow) -->
-<g filter="url(#m11-glow)">
-<rect fill="#0e2018" height="74" rx="14" stroke="url(#m11-grad-em)" stroke-width="2.5" width="380" x="520" y="60"></rect>
-</g>
-<text fill="#34d399" font-family="Inter,sans-serif" font-size="14" font-weight="700" x="540" y="86">🔒 system — a instruçêo invisível</text>
-<text fill="#bdf0dd" font-family="Inter,sans-serif" font-size="11" x="540" y="106">"You are a friendly study buddy. Explique com</text>
-<text fill="#bdf0dd" font-family="Inter,sans-serif" font-size="11" x="540" y="121">analogias simples. Seja breve e encorajador."</text>
-<text fill="#6b7280" font-family="Inter,sans-serif" font-size="10" text-anchor="end" x="908" y="150">vem ANTES de tudo · você nêo vê</text>
-<!-- user (ciano) -->
-<rect class="wf-a" fill="#0e1b26" height="32" rx="9" stroke="#697B93" stroke-width="2" width="380" x="520" y="166"></rect>
-<text fill="#697B93" font-family="Inter,sans-serif" font-size="12" font-weight="600" x="540" y="186">💬 user — a sua mensagem</text>
-<!-- assistant -->
-<rect class="wf-a" fill="#102a20" height="32" rx="9" stroke="#34d399" stroke-width="2" width="380" x="520" y="208"></rect>
-<text fill="#6ee7b7" font-family="Inter,sans-serif" font-size="12" font-weight="600" x="540" y="228">🤖 assistant — a resposta da IA</text>
-<!-- user 2 -->
-<rect class="wf-a" fill="#0e1b26" height="32" rx="9" stroke="#697B93" stroke-width="2" width="380" x="520" y="250"></rect>
-<text fill="#697B93" font-family="Inter,sans-serif" font-size="12" font-weight="600" x="540" y="270">💬 user — outra mensagem</text>
-<!-- assistant 2 -->
-<rect class="wf-a" fill="#102a20" height="32" rx="9" stroke="#34d399" stroke-width="2" width="380" x="520" y="292"></rect>
-<text fill="#6ee7b7" font-family="Inter,sans-serif" font-size="12" font-weight="600" x="540" y="312">🤖 assistant — outra resposta</text>
-<!-- seta: o system molda toda resposta -->
-<path d="M512,97 C500,97 500,224 519,224" fill="none" marker-end="url(#m11-ah)" opacity="0.55" stroke="#34d399" stroke-width="1.8"></path>
-<path d="M512,97 C500,97 500,308 519,308" fill="none" marker-end="url(#m11-ah)" opacity="0.45" stroke="#34d399" stroke-width="1.8"></path>
-<text fill="#34d399" font-family="Inter,sans-serif" font-size="10" opacity="0.8" text-anchor="middle" transform="rotate(-90 470 200)" x="470" y="200">o system molda toda resposta</text>
-<!-- ponte: a tela mostra so user+assistant -->
-<line marker-end="url(#m11-ahc)" opacity="0.5" stroke="#697B93" stroke-dasharray="5,4" stroke-width="1.5" x1="440" x2="518" y1="200" y2="182"></line>
-</svg>
-</div>
-<!-- CONTEÚDO DETALHADO -->
-<h2 class="text-2xl font-bold mb-6">Conteúdo detalhado</h2>
-<!-- TÓPICO 1 -->
-<section class="mb-14" id="topico-1">
-<div class="flex items-center space-x-4 mb-5">
-<span class="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xl flex-shrink-0">1</span>
-<h2 class="text-2xl font-bold">A IA já tem regras antes de você falar</h2>
-</div>
-<p class="text-neutral-300 mb-6 leading-relaxed">
-        Quando você abre o ChatGPT, o Gemini ou qualquer outra IA e digita sua primeira pergunta, parece que a conversa
-        <em>começa</em> ali. Mas nêo. <strong class="text-emerald-400">Antes da sua mensagem chegar</strong>, a IA já leu um texto que você
-        nunca viu — um bilhete de instruções que diz quem ela é, como deve se comportar e o que pode ou nêo fazer. Esse bilhete é o
-        <strong class="text-emerald-400">system prompt</strong>.
-      </p>
-<!-- Box Conceito Principal -->
-<div class="bg-gradient-to-br from-emerald-900/30 to-dark-800 rounded-xl border border-emerald-500/30 p-6 mb-6">
-<h3 class="text-lg font-semibold text-emerald-400 mb-3 flex items-center"><span class="mr-2">🧭</span> A ideia em uma frase</h3>
-<p class="text-neutral-300 leading-relaxed mb-3">
-          Um system prompt nêo é uma lista de regrinhas soltas — é <strong class="text-emerald-400">o "modo de operar" da IA</strong>.
-          É o texto que liga antes da conversa e fica ligado o tempo todo, em segundo plano, guiando cada resposta.
-        </p>
-<p class="text-neutral-300 leading-relaxed text-sm">
-          Pensa assim: a mesma IA, com dois bilhetes diferentes, vira duas IAs diferentes. Nêo trocamos o "cérebro" dela —
-          trocamos as <em>instruções</em>. E é por isso que entender o system prompt muda tudo: é a parte que dá pra ajustar.
-        </p>
-</div>
-<!-- O que e -->
-<div class="bg-dark-800 border border-emerald-500/30 rounded-xl p-5 mb-4">
-<h3 class="text-lg font-semibold text-emerald-400 mb-3">O que é</h3>
-<p class="text-neutral-300 text-sm leading-relaxed">
-          Um texto de instruções que chega à IA <strong class="text-emerald-400">antes</strong> da sua mensagem e fica valendo durante toda a
-          conversa. Ele define a personalidade, as regras e o jeito de responder. Você nêo o vê na tela — ele fica "atrás do palco".
-        </p>
-</div>
-<!-- Por que aprender -->
-<div class="bg-dark-800 border border-dark-600 rounded-xl p-5 mb-4">
-<h3 class="text-lg font-semibold text-neutral-200 mb-3">Por que aprender</h3>
-<p class="text-neutral-300 text-sm leading-relaxed">
-          Porque quase tudo que te frustra ou te encanta numa IA vem daqui. "Por que ela é têo formal?" "Por que ela se recusou a
-          responder isso?" "Por que essa IA é têo diferente daquela?" A resposta quase sempre está no system prompt. Saber que ele
-          existe é o primeiro passo para deixar de <em>sofrer</em> a IA e começar a <em>guiar</em> a IA.
-        </p>
-</div>
-<!-- Conceitos-chave -->
-<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-<div class="bg-dark-700 rounded-lg p-3 text-center">
-<div class="text-emerald-400 text-lg mb-1">🔒</div>
-<div class="text-xs font-semibold text-neutral-200">Invisível</div>
-<div class="text-xs text-neutral-500 mt-1">você nêo vê na tela</div>
-</div>
-<div class="bg-dark-700 rounded-lg p-3 text-center">
-<div class="text-emerald-400 text-lg mb-1">⏮️</div>
-<div class="text-xs font-semibold text-neutral-200">Vem antes</div>
-<div class="text-xs text-neutral-500 mt-1">antes da 1ª mensagem</div>
-</div>
-<div class="bg-dark-700 rounded-lg p-3 text-center">
-<div class="text-emerald-400 text-lg mb-1">📌</div>
-<div class="text-xs font-semibold text-neutral-200">Fica ligado</div>
-<div class="text-xs text-neutral-500 mt-1">vale a conversa toda</div>
-</div>
-<div class="bg-dark-700 rounded-lg p-3 text-center">
-<div class="text-emerald-400 text-lg mb-1">🎛️</div>
-<div class="text-xs font-semibold text-neutral-200">Ajustável</div>
-<div class="text-xs text-neutral-500 mt-1">é a parte que dá pra mudar</div>
-</div>
-</div>
-</section>
-<!-- TÓPICO 2 -->
-<section class="mb-14" id="topico-2">
-<div class="flex items-center space-x-4 mb-5">
-<span class="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xl flex-shrink-0">2</span>
-<h2 class="text-2xl font-bold">Analogia: o roteiro do ator e o manual do funcionário</h2>
-</div>
-<p class="text-neutral-300 mb-6 leading-relaxed">
-        A maneira mais fácil de entender o system prompt é por comparaçêo. Duas analogias deixam tudo claro — e você vai
-        carregar elas pelo resto do curso.
-      </p>
-<!-- Duas analogias lado a lado -->
-<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-<div class="bg-dark-800 border border-emerald-500/30 rounded-xl p-5">
-<h3 class="text-lg font-semibold text-emerald-400 mb-3 flex items-center"><span class="mr-2">🎭</span> O roteiro do ator</h3>
-<p class="text-neutral-300 text-sm leading-relaxed mb-3">
-            Imagine um ótimo ator. Ele pode fazer um detetive durêo num filme e um vovô gentil no outro.
-            O <strong class="text-emerald-200">talento</strong> é o mesmo — o que muda é o <strong class="text-emerald-400">roteiro</strong>.
-          </p>
-<p class="text-neutral-300 text-sm leading-relaxed">
-            O system prompt é o roteiro da IA. Ele diz: "você é assim, fala assim, age assim". Troque o roteiro e o
-            mesmo "ator" entrega um personagem totalmente diferente.
-          </p>
-</div>
-<div class="bg-dark-800 border border-sky-500/30 rounded-xl p-5">
-<h3 class="text-lg font-semibold text-sky-300 mb-3 flex items-center"><span class="mr-2">📋</span> O manual do funcionário</h3>
-<p class="text-neutral-300 text-sm leading-relaxed mb-3">
-            Pensa no primeiro dia de alguém num emprego. A pessoa recebe um <strong class="text-sky-300">manual</strong>:
-            "aqui a gente atende assim, isso a gente nunca faz, o tom com o cliente é esse".
-          </p>
-<p class="text-neutral-300 text-sm leading-relaxed">
-            O system prompt é esse manual. A IA "lê" antes de atender você, e segue aquelas regras com todo mundo —
-            sem precisar ser lembrada a cada conversa.
-          </p>
-</div>
-</div>
-<!-- Tip box -->
-<div class="bg-primary/10 border border-primary/40 rounded-xl p-4 mb-5">
-<div class="flex items-start space-x-3">
-<span class="text-primary text-lg flex-shrink-0">💡</span>
-<div>
-<p class="text-sm font-semibold text-primary mb-1">O detalhe que junta as duas analogias</p>
-<p class="text-sm text-neutral-300">
-              O ator nêo <em>mostra</em> o roteiro na cena, e o funcionário nêo <em>recita</em> o manual pro cliente. Eles
-              simplesmente <strong>agem de acordo</strong>. A IA faz igual: ela segue o system prompt sem te mostrar o texto.
-              Por isso ele parece "mágica" — mas é só um bilhete bem escrito nos bastidores.
-            </p>
-</div>
-</div>
-</div>
-<!-- Conceitos-chave -->
-<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-<div class="bg-dark-700 rounded-lg p-3 text-center">
-<div class="text-emerald-400 text-lg mb-1">🎭</div>
-<div class="text-xs font-semibold text-neutral-200">Roteiro</div>
-<div class="text-xs text-neutral-500 mt-1">define o personagem</div>
-</div>
-<div class="bg-dark-700 rounded-lg p-3 text-center">
-<div class="text-emerald-400 text-lg mb-1">📋</div>
-<div class="text-xs font-semibold text-neutral-200">Manual</div>
-<div class="text-xs text-neutral-500 mt-1">define as regras</div>
-</div>
-<div class="bg-dark-700 rounded-lg p-3 text-center">
-<div class="text-emerald-400 text-lg mb-1">🧠</div>
-<div class="text-xs font-semibold text-neutral-200">Mesmo talento</div>
-<div class="text-xs text-neutral-500 mt-1">o modelo nêo muda</div>
-</div>
-<div class="bg-dark-700 rounded-lg p-3 text-center">
-<div class="text-emerald-400 text-lg mb-1">🤫</div>
-<div class="text-xs font-semibold text-neutral-200">Nos bastidores</div>
-<div class="text-xs text-neutral-500 mt-1">segue sem mostrar</div>
-</div>
-</div>
-</section>
-<!-- TÓPICO 3 -->
-<section class="mb-14" id="topico-3">
-<div class="flex items-center space-x-4 mb-5">
-<span class="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xl flex-shrink-0">3</span>
-<h2 class="text-2xl font-bold">As 3 vozes: system, user e assistant</h2>
-</div>
-<p class="text-neutral-300 mb-6 leading-relaxed">
-        Toda conversa com uma IA tem <strong class="text-emerald-400">três vozes</strong>, nêo duas. Você conhece duas delas —
-        você e a IA. A terceira é a que fica em silêncio, mas comanda tudo. Veja o diagrama lá em cima: do lado esquerdo é
-        o que aparece na tela; do lado direito é o que a IA <em>realmente</em> recebe.
-      </p>
-<!-- Timeline das 3 vozes -->
-<div class="space-y-4 mb-6">
-<div class="flex items-start space-x-4">
-<div class="flex-shrink-0 w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center">
-<span class="text-emerald-400 text-lg">🔒</span>
-</div>
-<div class="flex-1 bg-dark-800 border border-emerald-500/30 rounded-xl p-5">
-<h4 class="font-semibold text-emerald-400 mb-1">1. A voz <span class="code-box">system</span> — o diretor de bastidores</h4>
-<p class="text-sm text-neutral-500 mb-2">Quem fala: o time que criou a IA. Quando: antes de tudo. Você vê? Nêo.</p>
-<p class="text-neutral-300 text-sm leading-relaxed">
-              É o system prompt. Define a personalidade e as regras. É a voz mais "forte" das três — quando ela diz uma coisa,
-              as outras duas obedecem. Fala uma vez e cala a boca, mas a influência dela está em <strong class="text-emerald-400">cada</strong> resposta.
-            </p>
-</div>
-</div>
-<div class="flex items-start space-x-4">
-<div class="flex-shrink-0 w-12 h-12 rounded-full bg-sky-500/10 border border-sky-500/30 flex items-center justify-center">
-<span class="text-sky-300 text-lg">💬</span>
-</div>
-<div class="flex-1 bg-dark-800 border border-sky-500/30 rounded-xl p-5">
-<h4 class="font-semibold text-sky-300 mb-1">2. A voz <span class="code-box">user</span> — você</h4>
-<p class="text-sm text-neutral-500 mb-2">Quem fala: você. Quando: a cada mensagem sua. Você vê? Sim.</p>
-<p class="text-neutral-300 text-sm leading-relaxed">
-              Suas perguntas e pedidos. É a voz que <em>puxa</em> a conversa, mas sempre dentro das regras que o <span class="code-box text-emerald-400">system</span> já estabeleceu.
-            </p>
-</div>
-</div>
-<div class="flex items-start space-x-4">
-<div class="flex-shrink-0 w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center">
-<span class="text-emerald-400 text-lg">🤖</span>
-</div>
-<div class="flex-1 bg-dark-800 border border-dark-600 rounded-xl p-5">
-<h4 class="font-semibold text-emerald-400 mb-1">3. A voz <span class="code-box">assistant</span> — a IA respondendo</h4>
-<p class="text-sm text-neutral-500 mb-2">Quem fala: a IA. Quando: depois de cada mensagem sua. Você vê? Sim.</p>
-<p class="text-neutral-300 text-sm leading-relaxed">
-              A resposta que aparece na tela. Cada resposta é a IA tentando atender o <span class="code-box text-sky-300">user</span>
-<strong class="text-emerald-400"> sem quebrar</strong> o que o <span class="code-box text-emerald-400">system</span> mandou.
-            </p>
-</div>
-</div>
-</div>
-<!-- Tip box -->
-<div class="bg-sky-900/30 border border-sky-500/30 rounded-xl p-4 mb-5">
-<div class="flex items-start space-x-3">
-<span class="text-sky-300 text-lg flex-shrink-0">🎬</span>
-<div>
-<p class="text-sm font-semibold text-sky-300 mb-1">Pense num programa de rádio</p>
-<p class="text-sm text-neutral-300">
-              O <span class="code-box text-emerald-400">system</span> é o <strong>diretor</strong> (decide o tom do programa, fica fora do ar).
-              O <span class="code-box text-sky-300">user</span> é o <strong>ouvinte que liga</strong>. O <span class="code-box text-emerald-400">assistant</span>
-              é o <strong>locutor no ar</strong>. O ouvinte e o locutor conversam — mas o programa inteiro tem a cara que o diretor definiu.
-            </p>
-</div>
-</div>
-</div>
-<!-- Conceitos-chave -->
-<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-<div class="bg-dark-700 rounded-lg p-3 text-center">
-<div class="text-emerald-400 text-lg mb-1">🔒</div>
-<div class="text-xs font-semibold text-neutral-200">system</div>
-<div class="text-xs text-neutral-500 mt-1">o diretor (invisível)</div>
-</div>
-<div class="bg-dark-700 rounded-lg p-3 text-center">
-<div class="text-sky-300 text-lg mb-1">💬</div>
-<div class="text-xs font-semibold text-neutral-200">user</div>
-<div class="text-xs text-neutral-500 mt-1">você</div>
-</div>
-<div class="bg-dark-700 rounded-lg p-3 text-center">
-<div class="text-emerald-400 text-lg mb-1">🤖</div>
-<div class="text-xs font-semibold text-neutral-200">assistant</div>
-<div class="text-xs text-neutral-500 mt-1">a IA respondendo</div>
-</div>
-<div class="bg-dark-700 rounded-lg p-3 text-center">
-<div class="text-emerald-400 text-lg mb-1">👑</div>
-<div class="text-xs font-semibold text-neutral-200">quem manda</div>
-<div class="text-xs text-neutral-500 mt-1">system &gt; o resto</div>
-</div>
-</div>
-</section>
-<!-- TÓPICO 4 -->
-<section class="mb-14" id="topico-4">
-<div class="flex items-center space-x-4 mb-5">
-<span class="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xl flex-shrink-0">4</span>
-<h2 class="text-2xl font-bold">Por que isso existe: consistência e segurança</h2>
-</div>
-<p class="text-neutral-300 mb-6 leading-relaxed">
-        Por que dar todo esse trabalho de escrever um bilhete invisível? Por dois motivos muito práticos. Sem o system prompt,
-        a IA seria <strong class="text-emerald-400">imprevisível</strong> e <strong class="text-emerald-400">perigosa</strong>. Com ele, ela vira
-        confiável.
-      </p>
-<!-- Box Conceito Principal -->
-<div class="bg-gradient-to-br from-emerald-900/30 to-dark-800 rounded-xl border border-emerald-500/30 p-6 mb-6">
-<h3 class="text-lg font-semibold text-emerald-400 mb-4 flex items-center"><span class="mr-2">🎯</span> Os dois grandes motivos</h3>
-<ul class="space-y-3 text-neutral-300">
-<li class="flex items-start space-x-2">
-<span class="text-emerald-400 mt-1">①</span>
-<span><strong class="text-emerald-400">Consistência.</strong> A empresa quer que a IA aja igual com todo mundo — mesmo tom, mesma qualidade, sempre.
-            Sem o bilhete, cada conversa seria uma loteria. Com ele, milhões de pessoas recebem a mesma "personalidade" bem definida.</span>
-</li>
-<li class="flex items-start space-x-2">
-<span class="text-emerald-400 mt-1">②</span>
-<span><strong class="text-emerald-400">Segurança.</strong> A IA precisa saber o que <em>nêo</em> fazer — nêo dar conselho médico perigoso, nêo ajudar com algo ilegal,
-            nêo inventar fatos com falsa certeza. Essas barreiras de proteçêo moram no system prompt.</span>
-</li>
-</ul>
-</div>
-<!-- Grid Com vs Sem system prompt -->
-<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
-<div class="bg-emerald-900/20 border border-emerald-500/20 rounded-xl p-4">
-<h4 class="text-sm font-semibold text-emerald-400 mb-3 flex items-center space-x-2">
-<span class="w-5 h-5 rounded-full bg-emerald-500/30 flex items-center justify-center text-xs">✓</span>
-<span>COM um bom system prompt</span>
-</h4>
-<ul class="space-y-2 text-sm text-neutral-300">
-<li class="flex items-start space-x-2"><span class="text-emerald-400 mt-0.5">✓</span><span>Responde no mesmo tom para todo mundo</span></li>
-<li class="flex items-start space-x-2"><span class="text-emerald-400 mt-0.5">✓</span><span>Sabe quando recusar com educaçêo</span></li>
-<li class="flex items-start space-x-2"><span class="text-emerald-400 mt-0.5">✓</span><span>Nêo inventa que tem poderes que nêo tem</span></li>
-<li class="flex items-start space-x-2"><span class="text-emerald-400 mt-0.5">✓</span><span>Comportamento previsível e confiável</span></li>
-</ul>
-</div>
-<div class="bg-red-900/20 border border-red-500/20 rounded-xl p-4">
-<h4 class="text-sm font-semibold text-red-400 mb-3 flex items-center space-x-2">
-<span class="w-5 h-5 rounded-full bg-red-500/30 flex items-center justify-center text-xs">✗</span>
-<span>SEM nenhum system prompt</span>
-</h4>
-<ul class="space-y-2 text-sm text-neutral-300">
-<li class="flex items-start space-x-2"><span class="text-red-400 mt-0.5">✗</span><span>Tom muda do nada de uma conversa pra outra</span></li>
-<li class="flex items-start space-x-2"><span class="text-red-400 mt-0.5">✗</span><span>Topa qualquer pedido, inclusive perigosos</span></li>
-<li class="flex items-start space-x-2"><span class="text-red-400 mt-0.5">✗</span><span>"Vira" outra personalidade no meio do papo</span></li>
-<li class="flex items-start space-x-2"><span class="text-red-400 mt-0.5">✗</span><span>Imprevisível — você nunca sabe o que vem</span></li>
-</ul>
-</div>
-</div>
-<!-- Tip box -->
-<div class="bg-primary/10 border border-primary/40 rounded-xl p-4">
-<div class="flex items-start space-x-3">
-<span class="text-primary text-lg flex-shrink-0">💡</span>
-<div>
-<p class="text-sm font-semibold text-primary mb-1">Pra guardar</p>
-<p class="text-sm text-neutral-300">
-              O system prompt existe para a IA ser a <strong>mesma IA confiável</strong> com qualquer pessoa, a qualquer hora —
-              e para colocar <strong>limites de segurança</strong> que ela nêo atravessa. Consistência e segurança: os dois pilares.
-            </p>
-</div>
-</div>
-</div>
-</section>
-<!-- TÓPICO 5 -->
-<section class="mb-14" id="topico-5">
-<div class="flex items-center space-x-4 mb-5">
-<span class="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xl flex-shrink-0">5</span>
-<h2 class="text-2xl font-bold">Mude o prompt, mude o comportamento (mesmo modelo!)</h2>
-</div>
-<p class="text-neutral-300 mb-6 leading-relaxed">
-        Aqui está a parte mais surpreendente. A <strong class="text-emerald-400">mesma</strong> IA — o mesmo "cérebro", o mesmo modelo — pode virar
-        coisas completamente diferentes só trocando o bilhete invisível. Nêo é mágica nem IAs diferentes: é o <em>mesmo</em>
-        Grok, com dois system prompts diferentes. Olha esses dois exemplos <strong class="text-emerald-400">reais</strong>, palavra por palavra:
-      </p>
-<!-- Caixa mono: dois prompts do MESMO modelo -->
-<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-<div class="bg-dark-800 border border-emerald-500/30 rounded-xl p-4">
-<div class="text-xs font-semibold text-emerald-400 mb-2">Grok como "study buddy" — <span class="font-normal text-neutral-500">grok-personas.md</span></div>
-<blockquote class="bg-dark-900 border-l-2 border-emerald-500 rounded p-3 font-mono text-xs text-neutral-300 mb-2 code-box">
-            You are Grok, a brilliant and friendly study buddy designed to provide accurate, clear answers and explanations for homework questions.
-          </blockquote>
-<p class="text-xs text-neutral-400">Resultado: paciente, didático, cheio de exemplos. Um professor particular.</p>
-</div>
-<div class="bg-dark-800 border border-sky-500/30 rounded-xl p-4">
-<div class="text-xs font-semibold text-sky-300 mb-2">Grok como "medical advisor" — <span class="font-normal text-neutral-500">grok-personas.md</span></div>
-<blockquote class="bg-dark-900 border-l-2 border-sky-500 rounded p-3 font-mono text-xs text-neutral-300 mb-2 code-box">
-            You are Grok, a super knowledgeable and caring AI medical advisor with expertise in all medical fields... You're here to help patients feel understood, supported, and confident.
-          </blockquote>
-<p class="text-xs text-neutral-400">Resultado: cuidadoso, acolhedor, focado em saúde. Mesmo modelo, outra missêo.</p>
-</div>
-</div>
-<p class="text-neutral-300 mb-6 leading-relaxed text-sm">
-        Repare: a primeira palavra de cada um é a mesma — <span class="code-box text-emerald-400">"You are Grok..."</span> — mas o que vem
-        depois reprograma totalmente o comportamento. Trocar o system prompt é como trocar o roteiro do ator (Tópico 2).
-      </p>
-<!-- Box Alerta / nuance -->
-<div class="bg-red-900/20 border border-red-500/30 rounded-xl p-5 mb-5">
-<h3 class="text-lg font-semibold text-red-400 mb-2 flex items-center"><span class="mr-2">⚠️</span> Cuidado com a conclusêo errada</h3>
-<p class="text-neutral-300 text-sm leading-relaxed">
-          Trocar o prompt muda o <strong>comportamento</strong>, nêo o <strong>conhecimento</strong>. O bilhete nêo ensina fatos novos
-          nem deixa a IA mais inteligente — ele só ajusta o <em>jeito</em> de agir. Pense no ator de novo: o roteiro muda o personagem,
-          mas nêo dá ao ator habilidades físicas que ele nêo tem.
-        </p>
-</div>
-<!-- Conceitos-chave -->
-<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-<div class="bg-dark-700 rounded-lg p-3 text-center">
-<div class="text-emerald-400 text-lg mb-1">🧠</div>
-<div class="text-xs font-semibold text-neutral-200">Mesmo modelo</div>
-<div class="text-xs text-neutral-500 mt-1">o cérebro nêo muda</div>
-</div>
-<div class="bg-dark-700 rounded-lg p-3 text-center">
-<div class="text-emerald-400 text-lg mb-1">🔀</div>
-<div class="text-xs font-semibold text-neutral-200">Prompts diferentes</div>
-<div class="text-xs text-neutral-500 mt-1">comportamentos diferentes</div>
-</div>
-<div class="bg-dark-700 rounded-lg p-3 text-center">
-<div class="text-emerald-400 text-lg mb-1">🎭</div>
-<div class="text-xs font-semibold text-neutral-200">É o roteiro</div>
-<div class="text-xs text-neutral-500 mt-1">muda o personagem</div>
-</div>
-<div class="bg-dark-700 rounded-lg p-3 text-center">
-<div class="text-emerald-400 text-lg mb-1">⚠️</div>
-<div class="text-xs font-semibold text-neutral-200">Nêo é conhecimento</div>
-<div class="text-xs text-neutral-500 mt-1">muda o jeito, nêo os fatos</div>
-</div>
-</div>
-</section>
-<!-- TÓPICO 6 -->
-<section class="mb-14" id="topico-6">
-<div class="flex items-center space-x-4 mb-5">
-<span class="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xl flex-shrink-0">6</span>
-<h2 class="text-2xl font-bold">Exemplos do dia a dia: a "personalidade" de cada IA</h2>
-</div>
-<p class="text-neutral-300 mb-6 leading-relaxed">
-        Aquela sensaçêo de que "cada IA tem um jeitêo"? Ela é verdadeira — e o jeitêo começa logo na <strong class="text-emerald-400">primeira
-        linha</strong> do system prompt, onde a IA recebe sua identidade. Vamos espiar duas linhas <strong class="text-emerald-400">reais</strong>,
-        vazadas de prompts de verdade, copiadas exatamente como estêo:
-      </p>
-<!-- Exemplo verbatim Cursor -->
-<div class="bg-dark-800 border border-dark-600 rounded-xl p-5 mb-4">
-<div class="text-xs font-semibold text-emerald-400 mb-3">Cursor (assistente de programaçêo) — <span class="font-normal text-neutral-500">cursor.md, primeira linha</span></div>
-<blockquote class="bg-dark-900 border-l-2 border-emerald-500 rounded p-3 font-mono text-xs text-neutral-300 mb-2 code-box">
-          You are an AI coding assistant, powered by {model_name}. You operate in Cursor.
-        </blockquote>
-<p class="text-xs text-neutral-400">
-          Em uma frase a IA já sabe <strong class="text-neutral-200">quem é</strong> ("coding assistant") e <strong class="text-neutral-200">onde está</strong> ("in Cursor").
-          O <span class="code-box text-emerald-400">{model_name}</span> é um espacinho que a Cursor preenche na hora — o "ator" nêo decora qual modelo está rodando.
-        </p>
-</div>
-<!-- Exemplo verbatim Grok -->
-<div class="bg-dark-800 border border-dark-600 rounded-xl p-5 mb-5">
-<div class="text-xs font-semibold text-sky-300 mb-3">Grok (xAI) — <span class="font-normal text-neutral-500">grok-4.md, na abertura</span></div>
-<blockquote class="bg-dark-900 border-l-2 border-sky-500 rounded p-3 font-mono text-xs text-neutral-300 mb-2 code-box">
-          Your knowledge is continuously updated - no strict knowledge cutoff.
-        </blockquote>
-<p class="text-xs text-neutral-400">
-          Aqui a personalidade já transparece: enquanto muitas IAs avisam "meu conhecimento vai só até a data tal", o Grok se apresenta
-          como <strong class="text-neutral-200">sempre atualizado</strong>. A mesma informaçêo vira uma <em>postura</em> — e isso é escolha de quem escreveu o bilhete.
-        </p>
-</div>
-<!-- Tip box: por que parecem diferentes -->
-<div class="bg-primary/10 border border-primary/40 rounded-xl p-4 mb-5">
-<div class="flex items-start space-x-3">
-<span class="text-primary text-lg flex-shrink-0">💡</span>
-<div>
-<p class="text-sm font-semibold text-primary mb-1">Por que as IAs "parecem" têo diferentes</p>
-<p class="text-sm text-neutral-300">
-              Nêo é (só) porque os modelos sêo diferentes. É porque cada empresa escreveu um system prompt com uma
-              <strong>personalidade</strong> diferente: uma mais formal, outra mais brincalhona, uma focada em código, outra em conversa.
-              Da próxima vez que uma IA te surpreender com o "jeito" dela, lembre: tem um bilhete invisível por trás dessa cara.
-            </p>
-</div>
-</div>
-</div>
-<!-- Conceitos-chave -->
-<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-<div class="bg-dark-700 rounded-lg p-3 text-center">
-<div class="text-emerald-400 text-lg mb-1">🪪</div>
-<div class="text-xs font-semibold text-neutral-200">Identidade</div>
-<div class="text-xs text-neutral-500 mt-1">"You are..." na 1ª linha</div>
-</div>
-<div class="bg-dark-700 rounded-lg p-3 text-center">
-<div class="text-emerald-400 text-lg mb-1">📍</div>
-<div class="text-xs font-semibold text-neutral-200">Onde opera</div>
-<div class="text-xs text-neutral-500 mt-1">"in Cursor"</div>
-</div>
-<div class="bg-dark-700 rounded-lg p-3 text-center">
-<div class="text-sky-300 text-lg mb-1">🗣️</div>
-<div class="text-xs font-semibold text-neutral-200">Postura</div>
-<div class="text-xs text-neutral-500 mt-1">"no strict cutoff"</div>
-</div>
-<div class="bg-dark-700 rounded-lg p-3 text-center">
-<div class="text-emerald-400 text-lg mb-1">🎨</div>
-<div class="text-xs font-semibold text-neutral-200">É escolha</div>
-<div class="text-xs text-neutral-500 mt-1">alguém escreveu assim</div>
-</div>
-</div>
-</section>
-<!-- RESUMO FINAL -->
-<div class="bg-gradient-to-br from-emerald-900/40 via-dark-800 to-dark-800 rounded-2xl border border-emerald-500/30 p-6 sm:p-8 mb-8">
-<h2 class="text-2xl font-bold mb-6 flex items-center"><span class="mr-3">📝</span> Resumo do Módulo</h2>
-<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-<ul class="space-y-3 text-sm text-neutral-300">
-<li class="flex items-start space-x-2"><span class="text-emerald-400 mt-0.5 flex-shrink-0">✓</span><span>A IA recebe um <strong class="text-emerald-400">system prompt</strong> (bilhete invisível) antes da sua primeira mensagem</span></li>
-<li class="flex items-start space-x-2"><span class="text-emerald-400 mt-0.5 flex-shrink-0">✓</span><span>Ele é como o <strong>roteiro do ator</strong> e o <strong>manual do funcionário</strong>: define quem a IA é e como age</span></li>
-<li class="flex items-start space-x-2"><span class="text-emerald-400 mt-0.5 flex-shrink-0">✓</span><span>Toda conversa tem 3 vozes: <span class="code-box text-emerald-400">system</span>, <span class="code-box text-sky-300">user</span> e <span class="code-box text-emerald-400">assistant</span></span></li>
-</ul>
-<ul class="space-y-3 text-sm text-neutral-300">
-<li class="flex items-start space-x-2"><span class="text-emerald-400 mt-0.5 flex-shrink-0">✓</span><span>Ele existe por dois motivos: <strong class="text-emerald-400">consistência</strong> e <strong class="text-emerald-400">segurança</strong></span></li>
-<li class="flex items-start space-x-2"><span class="text-emerald-400 mt-0.5 flex-shrink-0">✓</span><span>Mude o prompt e o <strong>mesmo modelo</strong> muda de comportamento (mas nêo de conhecimento)</span></li>
-<li class="flex items-start space-x-2"><span class="text-emerald-400 mt-0.5 flex-shrink-0">✓</span><span>O "jeitêo" de cada IA nasce na primeira linha — vimos <span class="code-box">Cursor</span> e <span class="code-box">Grok</span> de verdade</span></li>
-</ul>
-</div>
-<div class="bg-dark-800/50 rounded-lg p-4 mb-6 border border-emerald-500/20">
-<h3 class="font-semibold text-emerald-400 mb-1 flex items-center"><span class="mr-2">➡️</span> Próximo Módulo</h3>
-<p class="text-neutral-300 text-sm">
-<strong>1.2 — 🧩 As peças de um prompt.</strong> Agora que você sabe que o bilhete existe, vamos abrir ele e ver as
-          peças por dentro: identidade, tom, ferramentas, segurança e como tudo se encaixa.
-        </p>
-</div>
-<div class="flex flex-col sm:flex-row gap-4">
-<a class="inline-flex items-center justify-start space-x-2 text-neutral-400 hover:text-emerald-400 text-sm font-medium px-4 py-2.5 rounded-xl bg-dark-700 hover:bg-dark-600 transition-colors" href="index.html">
-<span>←</span><span>Voltar à Trilha 1</span>
-</a>
-<a class="inline-flex items-center justify-start space-x-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm px-4 py-2.5 rounded-xl transition-colors" href="modulo-1-2.html">
-<span>Próximo: 1.2 As peças de um prompt</span><span>→</span>
-</a>
-</div>
-</div>
-</main>
-<!-- FOOTER -->
-<footer class="border-t border-dark-600 mt-8">
-<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-<div class="flex flex-col sm:flex-row justify-between items-center space-y-3 sm:space-y-0">
-<div class="text-sm text-neutral-500">
-<span class="text-emerald-400 font-medium">O Manual Oculto da IA</span> · Módulo 1.1 · Trilha 1 · 2026
-        </div>
-<a class="text-sky-400 hover:text-sky-300 text-sm transition-colors" href="https://linnoff88-dev.github.io/arckhe-ai/" target="_blank">ARCKHÉ AI</a>
-</div>
-</div>
-</footer>
-<!-- SCRIPTS -->
-<script>
-    // Theme toggle
+    } </script> <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Atkinson+Hyperlegible&amp;display=swap" rel="stylesheet"> <style>body{font-family:Inter,sans-serif}.topic-explanation{display:none}.topic-explanation.active{display:block}.code-box{font-family:'JetBrains Mono','Fira Code','Cascadia Code',ui-monospace,monospace}.dark .border-dark-600{border-color:#374151}.dark .divide-dark-600>:not([hidden])~:not([hidden]){border-color:#374151}html:not(.dark) svg[role=img]{filter:saturate(.82) brightness(.96)}@keyframes wf-pulse{0%,100%{opacity:.55}50%{opacity:1}}@media (prefers-reduced-motion:no-preference){.wf-a{animation:wf-pulse 2.6s ease-in-out infinite}.wf-a:nth-child(2){animation-delay:.25s}.wf-a:nth-child(3){animation-delay:.5s}.wf-a:nth-child(4){animation-delay:.75s}}html:not(.dark) body{background-color:#f8fafc}html:not(.dark) .bg-dark-900{background-color:#fff}html:not(.dark) .bg-dark-800{background-color:#f9fafb}html:not(.dark) .bg-dark-700{background-color:#f3f4f6}html:not(.dark) .bg-dark-600{background-color:#e5e7eb}html:not(.dark) .text-neutral-100{color:#111827}html:not(.dark) .text-neutral-200{color:#1f2937}html:not(.dark) .text-neutral-300{color:#4b5563}html:not(.dark) .text-neutral-400{color:#6b7280}html:not(.dark) .text-neutral-500{color:#9ca3af}html:not(.dark) .border-dark-600{border-color:#d1d5db}html:not(.dark) .border-dark-700{border-color:#e5e7eb}html:not(.dark) .text-emerald-400{color:#059669}html:not(.dark) .text-emerald-300{color:#047857}html:not(.dark) .text-emerald-200{color:#065f46}html:not(.dark) .bg-emerald-500\/20{background-color:rgba(5,150,105,.12)}html:not(.dark) .bg-emerald-500\/10{background-color:rgba(5,150,105,.08)}html:not(.dark) .bg-emerald-900\/30{background-color:rgba(5,150,105,.08)}html:not(.dark) .bg-emerald-900\/20{background-color:rgba(5,150,105,.06)}html:not(.dark) .border-emerald-500\/30{border-color:rgba(5,150,105,.25)}html:not(.dark) .border-emerald-500\/20{border-color:rgba(5,150,105,.18)}html:not(.dark) .hover\:bg-emerald-500\/30:hover{background-color:rgba(5,150,105,.18)}html:not(.dark) .hover\:border-emerald-500\/30:hover{border-color:rgba(5,150,105,.25)}html:not(.dark) .bg-sky-500\/10{background-color:rgba(14,165,233,.08)}html:not(.dark) .bg-sky-900\/30{background-color:rgba(14,165,233,.08)}html:not(.dark) .border-sky-500\/30{border-color:rgba(14,165,233,.25)}html:not(.dark) .text-sky-300{color:#697b93}html:not(.dark) [class*=bg-gradient-to]{background-image:none!important}html:not(.dark) .text-primary{color:#6c67bd}html:not(.dark) .bg-primary\/10{background-color:rgba(108,103,189,.12)}html:not(.dark) .border-primary\/40{border-color:rgba(108,103,189,.35)}html:not(.dark) .text-sky-400{color:#697b93}html:not(.dark) .text-yellow-400{color:#6c67bd}html:not(.dark) .text-red-400{color:#b91c1c}html:not(.dark) .bg-red-900\/20{background-color:rgba(185,28,28,.06)}html:not(.dark) .border-red-500\/30{border-color:rgba(185,28,28,.22)}html:not(.dark) .border-red-500\/20{border-color:rgba(185,28,28,.18)}html:not(.dark) .hover\:text-sky-300:hover{color:#697b93}html:not(.dark) .hover\:text-yellow-300:hover{color:#6c67bd}html:not(.dark) .hover\:text-blue-400:hover{color:#2563eb}html:not(.dark) .hover\:text-purple-400:hover{color:#7c3aed}html:not(.dark) .bg-dark-900\/95{background-color:rgba(255,255,255,.95)}/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> <link href="https://linnoff88-dev.github.io/arckhe-manual-oculto-ia/curso/trilha1/modulo-1-1.html" hreflang="pt-BR" rel="alternate"><link href="https://linnoff88-dev.github.io/arckhe-manual-oculto-ia/en/curso/trilha1/modulo-1-1.html" hreflang="en" rel="alternate"><link href="https://linnoff88-dev.github.io/arckhe-manual-oculto-ia/es/curso/trilha1/modulo-1-1.html" hreflang="es" rel="alternate"> <meta name="viewport" content="width=device-width,initial-scale=1"> </head> <body class="bg-dark-900 text-neutral-100 min-h-screen"><div class="ARCKHÉ-lang" style="position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;gap:2px;padding:4px;border-radius:10px;background:rgba(12,12,16,.82);border:1px solid rgba(108,103,189,.45);font:600 12px/1 Sora,Inter,system-ui,sans-serif;backdrop-filter:blur(8px)" translate="no"><a href="modulo-1-1.html" hreflang="pt-BR" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#0a0a14;background:#6c67bd">PT</a><a href="../../en/curso/trilha1/modulo-1-1.html" hreflang="en" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#e8e6e0">EN</a><a href="../../es/curso/trilha1/modulo-1-1.html" hreflang="es" style="padding:6px 8px;border-radius:7px;text-decoration:none;color:#e8e6e0">ES</a></div> <nav class="sticky top-0 z-50 bg-dark-900/95 backdrop-blur-sm border-b border-dark-600"> <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8"> <div class="flex justify-between items-center h-14"> <div class="flex items-center space-x-3"> <a class="flex items-center space-x-2 text-yellow-400 hover:text-yellow-300 transition-colors" href="../../index.html"> <span class="text-xl">🧠</span> <span class="font-bold text-base hidden sm:inline">Manual Oculto da IA</span> </a> <span class="text-neutral-600 hidden sm:inline">|</span> <a class="text-sky-400 hover:text-sky-300 text-sm font-medium transition-colors" href="https://linnoff88-dev.github.io/arckhe-ai/" target="_blank">Arckhé</a> </div> <div class="flex items-center space-x-1 sm:space-x-2"> <a class="px-3 py-1.5 rounded-lg text-sm font-semibold text-emerald-400 bg-emerald-500/10" href="index.html"> <span class="sm:hidden">T1</span><span class="hidden sm:inline">Fundamentos</span> </a> <a class="px-3 py-1.5 rounded-lg text-sm font-semibold text-neutral-400 hover:text-blue-400 hover:bg-blue-500/10 transition-colors" href="../trilha2/index.html"> <span class="sm:hidden">T2</span><span class="hidden sm:inline">Prática</span> </a> <a class="px-3 py-1.5 rounded-lg text-sm font-semibold text-neutral-400 hover:text-purple-400 hover:bg-purple-500/10 transition-colors" href="../trilha3/index.html"> <span class="sm:hidden">T3</span><span class="hidden sm:inline">Avançado</span> </a> <button class="p-2 rounded-lg bg-dark-700 hover:bg-dark-600 transition-colors ml-1" id="theme-toggle"> <svg class="hidden w-4 h-4 text-neutral-300" fill="currentColor" id="theme-toggle-dark-icon" viewbox="0 0 20 20"> <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path> </svg> <svg class="hidden w-4 h-4 text-neutral-300" fill="currentColor" id="theme-toggle-light-icon" viewbox="0 0 20 20"> <path clip-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd"></path> </svg> </button> </div> </div> </div> </nav> <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8"> <div class="flex items-center space-x-2 text-sm text-neutral-500 mb-6"> <a class="hover:text-emerald-400 transition-colors" href="../../index.html">Início</a> <span>/</span> <a class="hover:text-emerald-400 transition-colors" href="index.html">Trilha 1</a> <span>/</span> <span class="text-emerald-400">Módulo 1.1</span> </div> <div class="bg-gradient-to-br from-emerald-900/30 via-dark-800 to-dark-800 rounded-2xl border border-emerald-500/30 p-6 sm:p-8 mb-8"> <div class="flex items-start space-x-4"> <div class="flex-shrink-0 w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-2xl"> 🧭 </div> <div class="flex-1 min-w-0"> <div class="flex items-center space-x-3 mb-2"> <span class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-1 rounded-full uppercase tracking-wider">MÓDULO 1.1</span> <span class="text-xs text-neutral-500">Trilha 1 — Fundamentos</span> </div> <h1 class="text-2xl font-bold text-neutral-100 mb-2">🧭 O que é um "system prompt"</h1> <p class="text-neutral-300 leading-relaxed"> Antes de você digitar qualquer coisa, a IA já recebeu um conjunto de instruções secretas. Esse texto invisível é o <strong class="text-emerald-400">system prompt</strong> — e ele decide quem a IA é, como ela fala e o que ela faz. Sem nenhum jargão, com analogias do dia a dia, este módulo te mostra a peça que quase ninguém vê. </p> <div class="flex flex-wrap gap-4 mt-4"> <div class="flex items-center space-x-1.5 text-sm text-neutral-400"> <span class="text-emerald-400">📋</span><span>6 tópicos</span> </div> <div class="flex items-center space-x-1.5 text-sm text-neutral-400"> <span class="text-emerald-400">⏱</span><span>~30 min</span> </div> <div class="flex items-center space-x-1.5 text-sm text-neutral-400"> <span class="text-emerald-400">🎯</span><span>Básico</span> </div> <div class="flex items-center space-x-1.5 text-sm text-neutral-400"> <span class="text-emerald-400">📖</span><span>Teoria</span> </div> </div> </div> </div> </div> <div class="rounded-2xl border border-emerald-500/30 bg-dark-900/40 p-4 mb-10 overflow-hidden"> <svg aria-label="Diagrama das três vozes de uma conversa com IA: a voz system (instrução invisível) fica no topo e silenciosa, abaixo dela alternam a voz user e a voz assistant turno a turno; o system molda toda resposta da IA" class="w-full h-auto" role="img" viewbox="0 0 960 360"> <defs> <lineargradient id="m11-grad-em" x1="0" x2="1" y1="0" y2="1"> <stop offset="0" stop-color="#34d399"></stop><stop offset="1" stop-color="#10b981"></stop> </lineargradient> <lineargradient id="m11-grad-cy" x1="0" x2="1" y1="0" y2="1"> <stop offset="0" stop-color="#697B93"></stop><stop offset="1" stop-color="#0ea5e9"></stop> </lineargradient> <filter height="180%" id="m11-glow" width="180%" x="-40%" y="-40%"> <fegaussianblur result="b" stddeviation="1.8"></fegaussianblur> <femerge><femergenode in="b"></femergenode><femergenode in="SourceGraphic"></femergenode></femerge> </filter> <pattern height="28" id="m11-grid" patternunits="userSpaceOnUse" width="28"> <circle cx="1.2" cy="1.2" fill="#34d399" opacity="0.10" r="1.2"></circle> </pattern> <marker id="m11-ah" markerheight="9" markerwidth="9" orient="auto" refx="6.5" refy="4.5"> <path d="M0,0 L8,4.5 L0,9 L2.4,4.5 Z" fill="#34d399"></path> </marker> <marker id="m11-ahc" markerheight="9" markerwidth="9" orient="auto" refx="6.5" refy="4.5"> <path d="M0,0 L8,4.5 L0,9 L2.4,4.5 Z" fill="#697B93"></path> </marker> </defs> <rect fill="url(#m11-grid)" height="360" rx="16" width="960" x="0" y="0"></rect> <text fill="#9ca3af" font-family="Inter,sans-serif" font-size="12" opacity="0.7" text-anchor="middle" x="250" y="34">o que você VÊ na tela</text> <text fill="#9ca3af" font-family="Inter,sans-serif" font-size="12" opacity="0.7" text-anchor="middle" x="720" y="34">o que a IA REALMENTE recebe</text> <line opacity="0.35" stroke="#9ca3af" stroke-dasharray="6,6" stroke-width="1.2" x1="480" x2="480" y1="20" y2="344"></line> <rect fill="#0d1117" height="276" rx="14" stroke="#374151" stroke-width="1.5" width="380" x="60" y="54"></rect> <circle cx="80" cy="74" fill="#f87171" r="4"></circle><circle cx="94" cy="74" fill="#AA85B1" r="4"></circle><circle cx="108" cy="74" fill="#34d399" r="4"></circle> <text fill="#6b7280" font-family="Inter,sans-serif" font-size="10" text-anchor="middle" x="250" y="78">chat (ilustrativo)</text> <rect fill="#0e1b26" height="40" rx="10" stroke="#697B93" stroke-width="1.5" width="236" x="180" y="100"></rect> <text fill="#bfe6ff" font-family="Inter,sans-serif" font-size="11" font-weight="600" text-anchor="middle" x="298" y="118">VOCÊ (user)</text> <text fill="#9ad6ff" font-family="Inter,sans-serif" font-size="10" text-anchor="middle" x="298" y="132">"Me explica o que é juros."</text> <rect fill="#0e2018" height="44" rx="10" stroke="url(#m11-grad-em)" stroke-width="1.5" width="236" x="84" y="152"></rect> <text fill="#34d399" font-family="Inter,sans-serif" font-size="11" font-weight="600" text-anchor="middle" x="202" y="170">IA (assistant)</text> <text fill="#bdf0dd" font-family="Inter,sans-serif" font-size="10" text-anchor="middle" x="202" y="185">"Claro! Imagina um aluguel do dinheiro…"</text> <rect fill="#0e1b26" height="40" rx="10" stroke="#697B93" stroke-width="1.5" width="236" x="180" y="208"></rect> <text fill="#bfe6ff" font-family="Inter,sans-serif" font-size="11" font-weight="600" text-anchor="middle" x="298" y="226">VOCÊ (user)</text> <text fill="#9ad6ff" font-family="Inter,sans-serif" font-size="10" text-anchor="middle" x="298" y="240">"E juros compostos?"</text> <rect fill="#0e2018" height="44" rx="10" stroke="url(#m11-grad-em)" stroke-width="1.5" width="236" x="84" y="260"></rect> <text fill="#34d399" font-family="Inter,sans-serif" font-size="11" font-weight="600" text-anchor="middle" x="202" y="278">IA (assistant)</text> <text fill="#bdf0dd" font-family="Inter,sans-serif" font-size="10" text-anchor="middle" x="202" y="293">"É juro sobre juro. Vou dar um exemplo…"</text> <g filter="url(#m11-glow)"> <rect fill="#0e2018" height="74" rx="14" stroke="url(#m11-grad-em)" stroke-width="2.5" width="380" x="520" y="60"></rect> </g> <text fill="#34d399" font-family="Inter,sans-serif" font-size="14" font-weight="700" x="540" y="86">🔒 system — a instrução invisível</text> <text fill="#bdf0dd" font-family="Inter,sans-serif" font-size="11" x="540" y="106">"You are a friendly study buddy. Explique com</text> <text fill="#bdf0dd" font-family="Inter,sans-serif" font-size="11" x="540" y="121">analogias simples. Seja breve e encorajador."</text> <text fill="#6b7280" font-family="Inter,sans-serif" font-size="10" text-anchor="end" x="908" y="150">vem ANTES de tudo · você não vê</text> <rect class="wf-a" fill="#0e1b26" height="32" rx="9" stroke="#697B93" stroke-width="2" width="380" x="520" y="166"></rect> <text fill="#697B93" font-family="Inter,sans-serif" font-size="12" font-weight="600" x="540" y="186">💬 user — a sua mensagem</text> <rect class="wf-a" fill="#102a20" height="32" rx="9" stroke="#34d399" stroke-width="2" width="380" x="520" y="208"></rect> <text fill="#6ee7b7" font-family="Inter,sans-serif" font-size="12" font-weight="600" x="540" y="228">🤖 assistant — a resposta da IA</text> <rect class="wf-a" fill="#0e1b26" height="32" rx="9" stroke="#697B93" stroke-width="2" width="380" x="520" y="250"></rect> <text fill="#697B93" font-family="Inter,sans-serif" font-size="12" font-weight="600" x="540" y="270">💬 user — outra mensagem</text> <rect class="wf-a" fill="#102a20" height="32" rx="9" stroke="#34d399" stroke-width="2" width="380" x="520" y="292"></rect> <text fill="#6ee7b7" font-family="Inter,sans-serif" font-size="12" font-weight="600" x="540" y="312">🤖 assistant — outra resposta</text> <path d="M512,97 C500,97 500,224 519,224" fill="none" marker-end="url(#m11-ah)" opacity="0.55" stroke="#34d399" stroke-width="1.8"></path> <path d="M512,97 C500,97 500,308 519,308" fill="none" marker-end="url(#m11-ah)" opacity="0.45" stroke="#34d399" stroke-width="1.8"></path> <text fill="#34d399" font-family="Inter,sans-serif" font-size="10" opacity="0.8" text-anchor="middle" transform="rotate(-90 470 200)" x="470" y="200">o system molda toda resposta</text> <line marker-end="url(#m11-ahc)" opacity="0.5" stroke="#697B93" stroke-dasharray="5,4" stroke-width="1.5" x1="440" x2="518" y1="200" y2="182"></line> </svg> </div> <h2 class="text-2xl font-bold mb-6">Conteúdo detalhado</h2> <section class="mb-14" id="topico-1"> <div class="flex items-center space-x-4 mb-5"> <span class="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xl flex-shrink-0">1</span> <h2 class="text-2xl font-bold">A IA já tem regras antes de você falar</h2> </div> <p class="text-neutral-300 mb-6 leading-relaxed"> Quando você abre o ChatGPT, o Gemini ou qualquer outra IA e digita sua primeira pergunta, parece que a conversa <em>começa</em> ali. Mas não. <strong class="text-emerald-400">Antes da sua mensagem chegar</strong>, a IA já leu um texto que você nunca viu — um bilhete de instruções que diz quem ela é, como deve se comportar e o que pode ou não fazer. Esse bilhete é o <strong class="text-emerald-400">system prompt</strong>. </p> <div class="bg-gradient-to-br from-emerald-900/30 to-dark-800 rounded-xl border border-emerald-500/30 p-6 mb-6"> <h3 class="text-lg font-semibold text-emerald-400 mb-3 flex items-center"><span class="mr-2">🧭</span> A ideia em uma frase</h3> <p class="text-neutral-300 leading-relaxed mb-3"> Um system prompt não é uma lista de regrinhas soltas — é <strong class="text-emerald-400">o "modo de operar" da IA</strong>. É o texto que liga antes da conversa e fica ligado o tempo todo, em segundo plano, guiando cada resposta. </p> <p class="text-neutral-300 leading-relaxed text-sm"> Pensa assim: a mesma IA, com dois bilhetes diferentes, vira duas IAs diferentes. Não trocamos o "cérebro" dela — trocamos as <em>instruções</em>. E é por isso que entender o system prompt muda tudo: é a parte que dá pra ajustar. </p> </div> <div class="bg-dark-800 border border-emerald-500/30 rounded-xl p-5 mb-4"> <h3 class="text-lg font-semibold text-emerald-400 mb-3">O que é</h3> <p class="text-neutral-300 text-sm leading-relaxed"> Um texto de instruções que chega à IA <strong class="text-emerald-400">antes</strong> da sua mensagem e fica valendo durante toda a conversa. Ele define a personalidade, as regras e o jeito de responder. Você não o vê na tela — ele fica "atrás do palco". </p> </div> <div class="bg-dark-800 border border-dark-600 rounded-xl p-5 mb-4"> <h3 class="text-lg font-semibold text-neutral-200 mb-3">Por que aprender</h3> <p class="text-neutral-300 text-sm leading-relaxed"> Porque quase tudo que te frustra ou te encanta numa IA vem daqui. "Por que ela é tão formal?" "Por que ela se recusou a responder isso?" "Por que essa IA é tão diferente daquela?" A resposta quase sempre está no system prompt. Saber que ele existe é o primeiro passo para deixar de <em>sofrer</em> a IA e começar a <em>guiar</em> a IA. </p> </div> <div class="grid grid-cols-2 md:grid-cols-4 gap-3"> <div class="bg-dark-700 rounded-lg p-3 text-center"> <div class="text-emerald-400 text-lg mb-1">🔒</div> <div class="text-xs font-semibold text-neutral-200">Invisível</div> <div class="text-xs text-neutral-500 mt-1">você não vê na tela</div> </div> <div class="bg-dark-700 rounded-lg p-3 text-center"> <div class="text-emerald-400 text-lg mb-1">⏮️</div> <div class="text-xs font-semibold text-neutral-200">Vem antes</div> <div class="text-xs text-neutral-500 mt-1">antes da 1ª mensagem</div> </div> <div class="bg-dark-700 rounded-lg p-3 text-center"> <div class="text-emerald-400 text-lg mb-1">📌</div> <div class="text-xs font-semibold text-neutral-200">Fica ligado</div> <div class="text-xs text-neutral-500 mt-1">vale a conversa toda</div> </div> <div class="bg-dark-700 rounded-lg p-3 text-center"> <div class="text-emerald-400 text-lg mb-1">🎛️</div> <div class="text-xs font-semibold text-neutral-200">Ajustável</div> <div class="text-xs text-neutral-500 mt-1">é a parte que dá pra mudar</div> </div> </div> </section> <section class="mb-14" id="topico-2"> <div class="flex items-center space-x-4 mb-5"> <span class="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xl flex-shrink-0">2</span> <h2 class="text-2xl font-bold">Analogia: o roteiro do ator e o manual do funcionário</h2> </div> <p class="text-neutral-300 mb-6 leading-relaxed"> A maneira mais fácil de entender o system prompt é por comparação. Duas analogias deixam tudo claro — e você vai carregar elas pelo resto do curso. </p> <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6"> <div class="bg-dark-800 border border-emerald-500/30 rounded-xl p-5"> <h3 class="text-lg font-semibold text-emerald-400 mb-3 flex items-center"><span class="mr-2">🎭</span> O roteiro do ator</h3> <p class="text-neutral-300 text-sm leading-relaxed mb-3"> Imagine um ótimo ator. Ele pode fazer um detetive durão num filme e um vovô gentil no outro. O <strong class="text-emerald-200">talento</strong> é o mesmo — o que muda é o <strong class="text-emerald-400">roteiro</strong>. </p> <p class="text-neutral-300 text-sm leading-relaxed"> O system prompt é o roteiro da IA. Ele diz: "você é assim, fala assim, age assim". Troque o roteiro e o mesmo "ator" entrega um personagem totalmente diferente. </p> </div> <div class="bg-dark-800 border border-sky-500/30 rounded-xl p-5"> <h3 class="text-lg font-semibold text-sky-300 mb-3 flex items-center"><span class="mr-2">📋</span> O manual do funcionário</h3> <p class="text-neutral-300 text-sm leading-relaxed mb-3"> Pensa no primeiro dia de alguém num emprego. A pessoa recebe um <strong class="text-sky-300">manual</strong>: "aqui a gente atende assim, isso a gente nunca faz, o tom com o cliente é esse". </p> <p class="text-neutral-300 text-sm leading-relaxed"> O system prompt é esse manual. A IA "lê" antes de atender você, e segue aquelas regras com todo mundo — sem precisar ser lembrada a cada conversa. </p> </div> </div> <div class="bg-primary/10 border border-primary/40 rounded-xl p-4 mb-5"> <div class="flex items-start space-x-3"> <span class="text-primary text-lg flex-shrink-0">💡</span> <div> <p class="text-sm font-semibold text-primary mb-1">O detalhe que junta as duas analogias</p> <p class="text-sm text-neutral-300"> O ator não <em>mostra</em> o roteiro na cena, e o funcionário não <em>recita</em> o manual pro cliente. Eles simplesmente <strong>agem de acordo</strong>. A IA faz igual: ela segue o system prompt sem te mostrar o texto. Por isso ele parece "mágica" — mas é só um bilhete bem escrito nos bastidores. </p> </div> </div> </div> <div class="grid grid-cols-2 md:grid-cols-4 gap-3"> <div class="bg-dark-700 rounded-lg p-3 text-center"> <div class="text-emerald-400 text-lg mb-1">🎭</div> <div class="text-xs font-semibold text-neutral-200">Roteiro</div> <div class="text-xs text-neutral-500 mt-1">define o personagem</div> </div> <div class="bg-dark-700 rounded-lg p-3 text-center"> <div class="text-emerald-400 text-lg mb-1">📋</div> <div class="text-xs font-semibold text-neutral-200">Manual</div> <div class="text-xs text-neutral-500 mt-1">define as regras</div> </div> <div class="bg-dark-700 rounded-lg p-3 text-center"> <div class="text-emerald-400 text-lg mb-1">🧠</div> <div class="text-xs font-semibold text-neutral-200">Mesmo talento</div> <div class="text-xs text-neutral-500 mt-1">o modelo não muda</div> </div> <div class="bg-dark-700 rounded-lg p-3 text-center"> <div class="text-emerald-400 text-lg mb-1">🤫</div> <div class="text-xs font-semibold text-neutral-200">Nos bastidores</div> <div class="text-xs text-neutral-500 mt-1">segue sem mostrar</div> </div> </div> </section> <section class="mb-14" id="topico-3"> <div class="flex items-center space-x-4 mb-5"> <span class="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xl flex-shrink-0">3</span> <h2 class="text-2xl font-bold">As 3 vozes: system, user e assistant</h2> </div> <p class="text-neutral-300 mb-6 leading-relaxed"> Toda conversa com uma IA tem <strong class="text-emerald-400">três vozes</strong>, não duas. Você conhece duas delas — você e a IA. A terceira é a que fica em silêncio, mas comanda tudo. Veja o diagrama lá em cima: do lado esquerdo é o que aparece na tela; do lado direito é o que a IA <em>realmente</em> recebe. </p> <div class="space-y-4 mb-6"> <div class="flex items-start space-x-4"> <div class="flex-shrink-0 w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center"> <span class="text-emerald-400 text-lg">🔒</span> </div> <div class="flex-1 bg-dark-800 border border-emerald-500/30 rounded-xl p-5"> <h4 class="font-semibold text-emerald-400 mb-1">1. A voz <span class="code-box">system</span> — o diretor de bastidores</h4> <p class="text-sm text-neutral-500 mb-2">Quem fala: o time que criou a IA. Quando: antes de tudo. Você vê? Não.</p> <p class="text-neutral-300 text-sm leading-relaxed"> É o system prompt. Define a personalidade e as regras. É a voz mais "forte" das três — quando ela diz uma coisa, as outras duas obedecem. Fala uma vez e cala a boca, mas a influência dela está em <strong class="text-emerald-400">cada</strong> resposta. </p> </div> </div> <div class="flex items-start space-x-4"> <div class="flex-shrink-0 w-12 h-12 rounded-full bg-sky-500/10 border border-sky-500/30 flex items-center justify-center"> <span class="text-sky-300 text-lg">💬</span> </div> <div class="flex-1 bg-dark-800 border border-sky-500/30 rounded-xl p-5"> <h4 class="font-semibold text-sky-300 mb-1">2. A voz <span class="code-box">user</span> — você</h4> <p class="text-sm text-neutral-500 mb-2">Quem fala: você. Quando: a cada mensagem sua. Você vê? Sim.</p> <p class="text-neutral-300 text-sm leading-relaxed"> Suas perguntas e pedidos. É a voz que <em>puxa</em> a conversa, mas sempre dentro das regras que o <span class="code-box text-emerald-400">system</span> já estabeleceu. </p> </div> </div> <div class="flex items-start space-x-4"> <div class="flex-shrink-0 w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center"> <span class="text-emerald-400 text-lg">🤖</span> </div> <div class="flex-1 bg-dark-800 border border-dark-600 rounded-xl p-5"> <h4 class="font-semibold text-emerald-400 mb-1">3. A voz <span class="code-box">assistant</span> — a IA respondendo</h4> <p class="text-sm text-neutral-500 mb-2">Quem fala: a IA. Quando: depois de cada mensagem sua. Você vê? Sim.</p> <p class="text-neutral-300 text-sm leading-relaxed"> A resposta que aparece na tela. Cada resposta é a IA tentando atender o <span class="code-box text-sky-300">user</span> <strong class="text-emerald-400"> sem quebrar</strong> o que o <span class="code-box text-emerald-400">system</span> mandou. </p> </div> </div> </div> <div class="bg-sky-900/30 border border-sky-500/30 rounded-xl p-4 mb-5"> <div class="flex items-start space-x-3"> <span class="text-sky-300 text-lg flex-shrink-0">🎬</span> <div> <p class="text-sm font-semibold text-sky-300 mb-1">Pense num programa de rádio</p> <p class="text-sm text-neutral-300"> O <span class="code-box text-emerald-400">system</span> é o <strong>diretor</strong> (decide o tom do programa, fica fora do ar). O <span class="code-box text-sky-300">user</span> é o <strong>ouvinte que liga</strong>. O <span class="code-box text-emerald-400">assistant</span> é o <strong>locutor no ar</strong>. O ouvinte e o locutor conversam — mas o programa inteiro tem a cara que o diretor definiu. </p> </div> </div> </div> <div class="grid grid-cols-2 md:grid-cols-4 gap-3"> <div class="bg-dark-700 rounded-lg p-3 text-center"> <div class="text-emerald-400 text-lg mb-1">🔒</div> <div class="text-xs font-semibold text-neutral-200">system</div> <div class="text-xs text-neutral-500 mt-1">o diretor (invisível)</div> </div> <div class="bg-dark-700 rounded-lg p-3 text-center"> <div class="text-sky-300 text-lg mb-1">💬</div> <div class="text-xs font-semibold text-neutral-200">user</div> <div class="text-xs text-neutral-500 mt-1">você</div> </div> <div class="bg-dark-700 rounded-lg p-3 text-center"> <div class="text-emerald-400 text-lg mb-1">🤖</div> <div class="text-xs font-semibold text-neutral-200">assistant</div> <div class="text-xs text-neutral-500 mt-1">a IA respondendo</div> </div> <div class="bg-dark-700 rounded-lg p-3 text-center"> <div class="text-emerald-400 text-lg mb-1">👑</div> <div class="text-xs font-semibold text-neutral-200">quem manda</div> <div class="text-xs text-neutral-500 mt-1">system &gt; o resto</div> </div> </div> </section> <section class="mb-14" id="topico-4"> <div class="flex items-center space-x-4 mb-5"> <span class="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xl flex-shrink-0">4</span> <h2 class="text-2xl font-bold">Por que isso existe: consistência e segurança</h2> </div> <p class="text-neutral-300 mb-6 leading-relaxed"> Por que dar todo esse trabalho de escrever um bilhete invisível? Por dois motivos muito práticos. Sem o system prompt, a IA seria <strong class="text-emerald-400">imprevisível</strong> e <strong class="text-emerald-400">perigosa</strong>. Com ele, ela vira confiável. </p> <div class="bg-gradient-to-br from-emerald-900/30 to-dark-800 rounded-xl border border-emerald-500/30 p-6 mb-6"> <h3 class="text-lg font-semibold text-emerald-400 mb-4 flex items-center"><span class="mr-2">🎯</span> Os dois grandes motivos</h3> <ul class="space-y-3 text-neutral-300"> <li class="flex items-start space-x-2"> <span class="text-emerald-400 mt-1">①</span> <span><strong class="text-emerald-400">Consistência.</strong> A empresa quer que a IA aja igual com todo mundo — mesmo tom, mesma qualidade, sempre. Sem o bilhete, cada conversa seria uma loteria. Com ele, milhões de pessoas recebem a mesma "personalidade" bem definida.</span> </li> <li class="flex items-start space-x-2"> <span class="text-emerald-400 mt-1">②</span> <span><strong class="text-emerald-400">Segurança.</strong> A IA precisa saber o que <em>não</em> fazer — não dar conselho médico perigoso, não ajudar com algo ilegal, não inventar fatos com falsa certeza. Essas barreiras de proteção moram no system prompt.</span> </li> </ul> </div> <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5"> <div class="bg-emerald-900/20 border border-emerald-500/20 rounded-xl p-4"> <h4 class="text-sm font-semibold text-emerald-400 mb-3 flex items-center space-x-2"> <span class="w-5 h-5 rounded-full bg-emerald-500/30 flex items-center justify-center text-xs">✓</span> <span>COM um bom system prompt</span> </h4> <ul class="space-y-2 text-sm text-neutral-300"> <li class="flex items-start space-x-2"><span class="text-emerald-400 mt-0.5">✓</span><span>Responde no mesmo tom para todo mundo</span></li> <li class="flex items-start space-x-2"><span class="text-emerald-400 mt-0.5">✓</span><span>Sabe quando recusar com educação</span></li> <li class="flex items-start space-x-2"><span class="text-emerald-400 mt-0.5">✓</span><span>Não inventa que tem poderes que não tem</span></li> <li class="flex items-start space-x-2"><span class="text-emerald-400 mt-0.5">✓</span><span>Comportamento previsível e confiável</span></li> </ul> </div> <div class="bg-red-900/20 border border-red-500/20 rounded-xl p-4"> <h4 class="text-sm font-semibold text-red-400 mb-3 flex items-center space-x-2"> <span class="w-5 h-5 rounded-full bg-red-500/30 flex items-center justify-center text-xs">✗</span> <span>SEM nenhum system prompt</span> </h4> <ul class="space-y-2 text-sm text-neutral-300"> <li class="flex items-start space-x-2"><span class="text-red-400 mt-0.5">✗</span><span>Tom muda do nada de uma conversa pra outra</span></li> <li class="flex items-start space-x-2"><span class="text-red-400 mt-0.5">✗</span><span>Topa qualquer pedido, inclusive perigosos</span></li> <li class="flex items-start space-x-2"><span class="text-red-400 mt-0.5">✗</span><span>"Vira" outra personalidade no meio do papo</span></li> <li class="flex items-start space-x-2"><span class="text-red-400 mt-0.5">✗</span><span>Imprevisível — você nunca sabe o que vem</span></li> </ul> </div> </div> <div class="bg-primary/10 border border-primary/40 rounded-xl p-4"> <div class="flex items-start space-x-3"> <span class="text-primary text-lg flex-shrink-0">💡</span> <div> <p class="text-sm font-semibold text-primary mb-1">Pra guardar</p> <p class="text-sm text-neutral-300"> O system prompt existe para a IA ser a <strong>mesma IA confiável</strong> com qualquer pessoa, a qualquer hora — e para colocar <strong>limites de segurança</strong> que ela não atravessa. Consistência e segurança: os dois pilares. </p> </div> </div> </div> </section> <section class="mb-14" id="topico-5"> <div class="flex items-center space-x-4 mb-5"> <span class="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xl flex-shrink-0">5</span> <h2 class="text-2xl font-bold">Mude o prompt, mude o comportamento (mesmo modelo!)</h2> </div> <p class="text-neutral-300 mb-6 leading-relaxed"> Aqui está a parte mais surpreendente. A <strong class="text-emerald-400">mesma</strong> IA — o mesmo "cérebro", o mesmo modelo — pode virar coisas completamente diferentes só trocando o bilhete invisível. Não é mágica nem IAs diferentes: é o <em>mesmo</em> Grok, com dois system prompts diferentes. Olha esses dois exemplos <strong class="text-emerald-400">reais</strong>, palavra por palavra: </p> <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6"> <div class="bg-dark-800 border border-emerald-500/30 rounded-xl p-4"> <div class="text-xs font-semibold text-emerald-400 mb-2">Grok como "study buddy" — <span class="font-normal text-neutral-500">grok-personas.md</span></div> <blockquote class="bg-dark-900 border-l-2 border-emerald-500 rounded p-3 font-mono text-xs text-neutral-300 mb-2 code-box"> You are Grok, a brilliant and friendly study buddy designed to provide accurate, clear answers and explanations for homework questions. </blockquote> <p class="text-xs text-neutral-400">Resultado: paciente, didático, cheio de exemplos. Um professor particular.</p> </div> <div class="bg-dark-800 border border-sky-500/30 rounded-xl p-4"> <div class="text-xs font-semibold text-sky-300 mb-2">Grok como "medical advisor" — <span class="font-normal text-neutral-500">grok-personas.md</span></div> <blockquote class="bg-dark-900 border-l-2 border-sky-500 rounded p-3 font-mono text-xs text-neutral-300 mb-2 code-box"> You are Grok, a super knowledgeable and caring AI medical advisor with expertise in all medical fields... You're here to help patients feel understood, supported, and confident. </blockquote> <p class="text-xs text-neutral-400">Resultado: cuidadoso, acolhedor, focado em saúde. Mesmo modelo, outra missão.</p> </div> </div> <p class="text-neutral-300 mb-6 leading-relaxed text-sm"> Repare: a primeira palavra de cada um é a mesma — <span class="code-box text-emerald-400">"You are Grok..."</span> — mas o que vem depois reprograma totalmente o comportamento. Trocar o system prompt é como trocar o roteiro do ator (Tópico 2). </p> <div class="bg-red-900/20 border border-red-500/30 rounded-xl p-5 mb-5"> <h3 class="text-lg font-semibold text-red-400 mb-2 flex items-center"><span class="mr-2">⚠️</span> Cuidado com a conclusão errada</h3> <p class="text-neutral-300 text-sm leading-relaxed"> Trocar o prompt muda o <strong>comportamento</strong>, não o <strong>conhecimento</strong>. O bilhete não ensina fatos novos nem deixa a IA mais inteligente — ele só ajusta o <em>jeito</em> de agir. Pense no ator de novo: o roteiro muda o personagem, mas não dá ao ator habilidades físicas que ele não tem. </p> </div> <div class="grid grid-cols-2 md:grid-cols-4 gap-3"> <div class="bg-dark-700 rounded-lg p-3 text-center"> <div class="text-emerald-400 text-lg mb-1">🧠</div> <div class="text-xs font-semibold text-neutral-200">Mesmo modelo</div> <div class="text-xs text-neutral-500 mt-1">o cérebro não muda</div> </div> <div class="bg-dark-700 rounded-lg p-3 text-center"> <div class="text-emerald-400 text-lg mb-1">🔀</div> <div class="text-xs font-semibold text-neutral-200">Prompts diferentes</div> <div class="text-xs text-neutral-500 mt-1">comportamentos diferentes</div> </div> <div class="bg-dark-700 rounded-lg p-3 text-center"> <div class="text-emerald-400 text-lg mb-1">🎭</div> <div class="text-xs font-semibold text-neutral-200">É o roteiro</div> <div class="text-xs text-neutral-500 mt-1">muda o personagem</div> </div> <div class="bg-dark-700 rounded-lg p-3 text-center"> <div class="text-emerald-400 text-lg mb-1">⚠️</div> <div class="text-xs font-semibold text-neutral-200">Não é conhecimento</div> <div class="text-xs text-neutral-500 mt-1">muda o jeito, não os fatos</div> </div> </div> </section> <section class="mb-14" id="topico-6"> <div class="flex items-center space-x-4 mb-5"> <span class="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xl flex-shrink-0">6</span> <h2 class="text-2xl font-bold">Exemplos do dia a dia: a "personalidade" de cada IA</h2> </div> <p class="text-neutral-300 mb-6 leading-relaxed"> Aquela sensação de que "cada IA tem um jeitão"? Ela é verdadeira — e o jeitão começa logo na <strong class="text-emerald-400">primeira linha</strong> do system prompt, onde a IA recebe sua identidade. Vamos espiar duas linhas <strong class="text-emerald-400">reais</strong>, vazadas de prompts de verdade, copiadas exatamente como estão: </p> <div class="bg-dark-800 border border-dark-600 rounded-xl p-5 mb-4"> <div class="text-xs font-semibold text-emerald-400 mb-3">Cursor (assistente de programação) — <span class="font-normal text-neutral-500">cursor.md, primeira linha</span></div> <blockquote class="bg-dark-900 border-l-2 border-emerald-500 rounded p-3 font-mono text-xs text-neutral-300 mb-2 code-box"> You are an AI coding assistant, powered by {model_name}. You operate in Cursor. </blockquote> <p class="text-xs text-neutral-400"> Em uma frase a IA já sabe <strong class="text-neutral-200">quem é</strong> ("coding assistant") e <strong class="text-neutral-200">onde está</strong> ("in Cursor"). O <span class="code-box text-emerald-400">{model_name}</span> é um espacinho que a Cursor preenche na hora — o "ator" não decora qual modelo está rodando. </p> </div> <div class="bg-dark-800 border border-dark-600 rounded-xl p-5 mb-5"> <div class="text-xs font-semibold text-sky-300 mb-3">Grok (xAI) — <span class="font-normal text-neutral-500">grok-4.md, na abertura</span></div> <blockquote class="bg-dark-900 border-l-2 border-sky-500 rounded p-3 font-mono text-xs text-neutral-300 mb-2 code-box"> Your knowledge is continuously updated - no strict knowledge cutoff. </blockquote> <p class="text-xs text-neutral-400"> Aqui a personalidade já transparece: enquanto muitas IAs avisam "meu conhecimento vai só até a data tal", o Grok se apresenta como <strong class="text-neutral-200">sempre atualizado</strong>. A mesma informação vira uma <em>postura</em> — e isso é escolha de quem escreveu o bilhete. </p> </div> <div class="bg-primary/10 border border-primary/40 rounded-xl p-4 mb-5"> <div class="flex items-start space-x-3"> <span class="text-primary text-lg flex-shrink-0">💡</span> <div> <p class="text-sm font-semibold text-primary mb-1">Por que as IAs "parecem" tão diferentes</p> <p class="text-sm text-neutral-300"> Não é (só) porque os modelos são diferentes. É porque cada empresa escreveu um system prompt com uma <strong>personalidade</strong> diferente: uma mais formal, outra mais brincalhona, uma focada em código, outra em conversa. Da próxima vez que uma IA te surpreender com o "jeito" dela, lembre: tem um bilhete invisível por trás dessa cara. </p> </div> </div> </div> <div class="grid grid-cols-2 md:grid-cols-4 gap-3"> <div class="bg-dark-700 rounded-lg p-3 text-center"> <div class="text-emerald-400 text-lg mb-1">🪪</div> <div class="text-xs font-semibold text-neutral-200">Identidade</div> <div class="text-xs text-neutral-500 mt-1">"You are..." na 1ª linha</div> </div> <div class="bg-dark-700 rounded-lg p-3 text-center"> <div class="text-emerald-400 text-lg mb-1">📍</div> <div class="text-xs font-semibold text-neutral-200">Onde opera</div> <div class="text-xs text-neutral-500 mt-1">"in Cursor"</div> </div> <div class="bg-dark-700 rounded-lg p-3 text-center"> <div class="text-sky-300 text-lg mb-1">🗣️</div> <div class="text-xs font-semibold text-neutral-200">Postura</div> <div class="text-xs text-neutral-500 mt-1">"no strict cutoff"</div> </div> <div class="bg-dark-700 rounded-lg p-3 text-center"> <div class="text-emerald-400 text-lg mb-1">🎨</div> <div class="text-xs font-semibold text-neutral-200">É escolha</div> <div class="text-xs text-neutral-500 mt-1">alguém escreveu assim</div> </div> </div> </section> <div class="bg-gradient-to-br from-emerald-900/40 via-dark-800 to-dark-800 rounded-2xl border border-emerald-500/30 p-6 sm:p-8 mb-8"> <h2 class="text-2xl font-bold mb-6 flex items-center"><span class="mr-3">📝</span> Resumo do Módulo</h2> <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6"> <ul class="space-y-3 text-sm text-neutral-300"> <li class="flex items-start space-x-2"><span class="text-emerald-400 mt-0.5 flex-shrink-0">✓</span><span>A IA recebe um <strong class="text-emerald-400">system prompt</strong> (bilhete invisível) antes da sua primeira mensagem</span></li> <li class="flex items-start space-x-2"><span class="text-emerald-400 mt-0.5 flex-shrink-0">✓</span><span>Ele é como o <strong>roteiro do ator</strong> e o <strong>manual do funcionário</strong>: define quem a IA é e como age</span></li> <li class="flex items-start space-x-2"><span class="text-emerald-400 mt-0.5 flex-shrink-0">✓</span><span>Toda conversa tem 3 vozes: <span class="code-box text-emerald-400">system</span>, <span class="code-box text-sky-300">user</span> e <span class="code-box text-emerald-400">assistant</span></span></li> </ul> <ul class="space-y-3 text-sm text-neutral-300"> <li class="flex items-start space-x-2"><span class="text-emerald-400 mt-0.5 flex-shrink-0">✓</span><span>Ele existe por dois motivos: <strong class="text-emerald-400">consistência</strong> e <strong class="text-emerald-400">segurança</strong></span></li> <li class="flex items-start space-x-2"><span class="text-emerald-400 mt-0.5 flex-shrink-0">✓</span><span>Mude o prompt e o <strong>mesmo modelo</strong> muda de comportamento (mas não de conhecimento)</span></li> <li class="flex items-start space-x-2"><span class="text-emerald-400 mt-0.5 flex-shrink-0">✓</span><span>O "jeitão" de cada IA nasce na primeira linha — vimos <span class="code-box">Cursor</span> e <span class="code-box">Grok</span> de verdade</span></li> </ul> </div> <div class="bg-dark-800/50 rounded-lg p-4 mb-6 border border-emerald-500/20"> <h3 class="font-semibold text-emerald-400 mb-1 flex items-center"><span class="mr-2">➡️</span> Próximo Módulo</h3> <p class="text-neutral-300 text-sm"> <strong>1.2 — 🧩 As peças de um prompt.</strong> Agora que você sabe que o bilhete existe, vamos abrir ele e ver as peças por dentro: identidade, tom, ferramentas, segurança e como tudo se encaixa. </p> </div> <div class="flex flex-col sm:flex-row gap-4"> <a class="inline-flex items-center justify-start space-x-2 text-neutral-400 hover:text-emerald-400 text-sm font-medium px-4 py-2.5 rounded-xl bg-dark-700 hover:bg-dark-600 transition-colors" href="index.html"> <span>←</span><span>Voltar à Trilha 1</span> </a> <a class="inline-flex items-center justify-start space-x-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm px-4 py-2.5 rounded-xl transition-colors" href="modulo-1-2.html"> <span>Próximo: 1.2 As peças de um prompt</span><span>→</span> </a> </div> </div> </main> <footer class="border-t border-dark-600 mt-8"> <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6"> <div class="flex flex-col sm:flex-row justify-between items-center space-y-3 sm:space-y-0"> <div class="text-sm text-neutral-500"> <span class="text-emerald-400 font-medium">O Manual Oculto da IA</span> · Módulo 1.1 · Trilha 1 · 2026 </div> <a class="text-sky-400 hover:text-sky-300 text-sm transition-colors" href="https://linnoff88-dev.github.io/arckhe-ai/" target="_blank">Arckhé</a> </div> </div> </footer> <script> // Theme toggle
     const themeToggle = document.getElementById('theme-toggle');
     const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
     const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
@@ -759,7 +57,45 @@
       themeToggleLightIcon.classList.toggle('hidden');
       html.classList.toggle('dark');
       localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
+    }); </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
     });
-  </script>
-</body>
-</html>
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 
