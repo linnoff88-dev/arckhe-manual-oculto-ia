@@ -29,4 +29,4 @@ Páginas self-contained (Tailwind via CDN). Sem build.
 
 ---
 
-Feito com [Claude Code](https://claude.com/claude-code) · [ARCKHÉ AI](https://linnoff88-dev.github.io/arckhe-manual-oculto-ia)
+Feito com [Claude Code](https://claude.com/claude-code) · [ARCKHÉ AI](https://linnoff88-dev.github.io/arckhe-manual-oculto-ia/)
